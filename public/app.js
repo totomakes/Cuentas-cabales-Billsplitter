@@ -128,7 +128,7 @@ async function renameInTrip(from, to) {
   } catch (err) {
     // You may simply not have been on this trip under the old name, which is
     // fine. A name clash is worth saying out loud.
-    if (!/isn't on this trip/i.test(err.message)) state.error = err.message;
+    if (err.status !== 404) state.error = err.message;
   }
 }
 
@@ -556,9 +556,8 @@ async function openRoute(kind, id) {
   } catch (err) {
     // A 404 is a dead code; anything else is probably the network. Either way,
     // keep the URL so the page can simply be reloaded once it's working.
-    const missing = /no (tab|trip) with that code|expired/i.test(err.message);
     state.notFound = { kind, code: id };
-    state.error = missing ? "" : err.message;
+    state.error = err.status === 404 ? "" : err.message;
     state.joinCode = id;
   }
 }
@@ -644,7 +643,7 @@ async function init() {
   gatePending = null;
   stopPolling();
 
-  if (kind !== "home") await openRoute(kind, id);
+  if (id) await openRoute(kind, id); // /you and /trips have nothing to look up
   render();
 }
 

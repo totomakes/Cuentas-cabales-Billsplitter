@@ -6,9 +6,13 @@
 
 Sin cuentas. Sin descargas. Solo un código de cuatro letras.
 
+### [Pruébala en cuentascabales.burulabs.com](https://cuentascabales.burulabs.com)
+
 [English](README.md)
 
-<img src="docs/images/hero.png" alt="Cuatro pantallas: inicio, gente marcando platos, lo que debe cada quien y un viaje por saldar" width="100%">
+<a href="https://totomakes.github.io/Cuentas-cabales-Billsplitter/docs/tutorial/?lang=es"><img src="docs/tutorial/tutorial-es.webp" alt="Animación: se fotografía una cuenta, tres amigos entran con un código y marcan lo que pidieron, aparece el dueño del flan y todo sale cabal. Después se salda un viaje." width="100%"></a>
+
+**[▶ Verla en grande](https://totomakes.github.io/Cuentas-cabales-Billsplitter/docs/tutorial/?lang=es)** · 49 segundos, sin sonido · [MP4](docs/tutorial/tutorial-es.mp4)
 
 </div>
 
@@ -17,17 +21,20 @@ hecha con el mismo código. El código es abierto: puedes leerlo, cambiarlo y mo
 
 ## Pruébala
 
-Necesitas [Node 22 o más nuevo](https://nodejs.org). No hace falta ninguna clave.
+**En el navegador:** abre [cuentascabales.burulabs.com](https://cuentascabales.burulabs.com) y toca
+**Ver una cuenta de ejemplo**. Es un sitio público y compartido: no pongas nada privado.
+
+**En tu computadora:** necesitas [Node 22 o más nuevo](https://nodejs.org). No hace falta ninguna clave.
 
 ```bash
-git clone https://github.com/totomakes/cuentas-cabales-open.git
+git clone https://github.com/totomakes/Cuentas-cabales-Billsplitter.git
 ```
 
 ```bash
-cd cuentas-cabales-open && npm install && npm start
+cd Cuentas-cabales-Billsplitter && npm install && npm start
 ```
 
-Abre <http://localhost:4177> y toca **Probar con una cuenta de ejemplo**. Para leer cuentas
+Abre <http://localhost:4177> y toca **Ver una cuenta de ejemplo**. Para leer cuentas
 de verdad, copia `.env.example` a `.env` y pon una
 [clave gratis de Gemini](https://aistudio.google.com/apikey).
 
@@ -40,6 +47,21 @@ de verdad, copia `.env.example` a `.env` y pon una
   una sola vez al final.
 - **El impuesto y la propina van según lo que pediste**, no por cabeza.
 - **Lo que nadie marcó se ve siempre**, para que el postre olvidado no le caiga a nadie.
+
+## ¿Web o app de iPhone?
+
+Son lo mismo: las mismas pantallas, los mismos números y el mismo servidor. Un código creado en
+una abre en la otra, y nadie en la mesa necesita la app para entrar.
+
+| | Web | App de iPhone y iPad |
+|---|---|---|
+| Para usarla | Abres un enlace en cualquier teléfono o computadora | La instalas |
+| Escanear, marcar, dividir, viajes | Sí | Sí |
+| Enlaces compartidos | Abren en el navegador | Abren en la app |
+| Navegación | Una página, a la que entras con un código | Pestañas: Inicio, Viajes y Tú |
+| Actividad reciente de tus viajes | No | Sí |
+| Notificaciones | No | Cuando alguien te paga o cierra un viaje |
+| Funciona sin internet | No | No |
 
 ## Antes de publicarla
 

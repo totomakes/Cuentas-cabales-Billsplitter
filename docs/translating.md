@@ -47,11 +47,10 @@ These live elsewhere:
 | Notifications | `notifyPayment` and `notifyTripClosed` in `lib/push.js` |
 | The sample bill and sample trip | `DEMO_PARSE` in `lib/receipts.js`, `DEMO_RECEIPTS` in `lib/trips.js` |
 | Camera permission text | `ios/App/App/Info.plist` (already English) |
-| Error messages from the server | `lib/*.js` (already English) |
 
-That last row is a known gap: a Spanish interface that sometimes shows an English error.
-The tidy fix is for the server to return an error *code* and `strings.js` to hold the
-sentence. It would make a good first contribution.
+The API answers in English. `serverErrors` in `strings.js` pairs each of its sentences with
+the one people see, and `npm test` fails if a sentence has no pair. If you want the English,
+make the two sides the same.
 
 ## Check it
 

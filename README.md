@@ -6,13 +6,17 @@
 
 No accounts. No install. Just a four-letter code.
 
-[![tests](https://github.com/totomakes/cuentas-cabales-open/actions/workflows/test.yml/badge.svg)](https://github.com/totomakes/cuentas-cabales-open/actions/workflows/test.yml)
+### [Try it at cuentascabales.burulabs.com](https://cuentascabales.burulabs.com)
+
+[![tests](https://github.com/totomakes/Cuentas-cabales-Billsplitter/actions/workflows/test.yml/badge.svg)](https://github.com/totomakes/Cuentas-cabales-Billsplitter/actions/workflows/test.yml)
 [![MIT](https://img.shields.io/badge/licence-MIT-2e7d4f)](LICENSE)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-142019)](package.json)
 
 [Español](README.es.md) · [Guide](docs/guide.md) · [Architecture](docs/architecture.md) · [Design](docs/design.md) · [API](docs/api.md) · [Self-hosting](docs/self-hosting.md) · [iOS](docs/ios.md)
 
-<img src="docs/images/hero.png" alt="Four screens: the home page, people claiming dishes on a bill, the total each person owes, and a trip being settled up" width="100%">
+<a href="https://totomakes.github.io/Cuentas-cabales-Billsplitter/docs/tutorial/"><img src="docs/tutorial/tutorial-en.webp" alt="Animation: a bill is photographed, three friends join with a code and tap what they had, the last unclaimed dish is found, and everyone's share adds up. Then a trip is settled." width="100%"></a>
+
+**[▶ Watch it full size](https://totomakes.github.io/Cuentas-cabales-Billsplitter/docs/tutorial/)** · 49 seconds, no sound · [MP4](docs/tutorial/tutorial-en.mp4)
 
 </div>
 
@@ -23,19 +27,23 @@ before the waiter comes back, with an iPhone and iPad app built from the same co
 The interface is in Spanish. The code, comments and docs are in English.
 [Translating it](docs/translating.md) is mostly one file.
 
-## Try it in a minute
+## Try it
 
-You need [Node 22 or newer](https://nodejs.org). No keys, no database, no build step.
+**In your browser:** open [cuentascabales.burulabs.com](https://cuentascabales.burulabs.com) and tap
+**Ver una cuenta de ejemplo** for a sample bill. It's a shared public site, so don't
+put anything private in it.
+
+**On your computer:** you need [Node 22 or newer](https://nodejs.org). No keys, no database, no build step.
 
 ```bash
-git clone https://github.com/totomakes/cuentas-cabales-open.git
+git clone https://github.com/totomakes/Cuentas-cabales-Billsplitter.git
 ```
 
 ```bash
-cd cuentas-cabales-open && npm install && npm start
+cd Cuentas-cabales-Billsplitter && npm install && npm start
 ```
 
-Open <http://localhost:4177> and tap **Probar con una cuenta de ejemplo**. Open the link
+Open <http://localhost:4177> and tap **Ver una cuenta de ejemplo**. Open the link
 it gives you in a private window, pick another name, and watch the two update each other.
 
 To read real receipts, get a [free Gemini key](https://aistudio.google.com/apikey) and
@@ -70,6 +78,28 @@ Then fill in `GEMINI_API_KEY` in `.env`. Claude works too.
 - **Two people can tap at the same instant** and neither tap is lost.
 
 The [guide](docs/guide.md) walks through every screen.
+
+## Website or iPhone app?
+
+They're the same product. Same screens, same maths, same server, and a code made in one opens
+in the other. Nobody at the table needs the app: one person can have it and the rest join
+from a link.
+
+| | Website | iPhone and iPad app |
+|---|---|---|
+| Get it | Open a link, on any phone or computer | Install it |
+| Scan, claim, split, trips | Yes | Yes |
+| Shared links | Open in the browser | Open in the app |
+| Getting around | One page, reached with a code | Tabs for Home, Trips and You |
+| Recent activity across your trips | No | Yes |
+| Notifications | No | When someone pays you back or closes a trip |
+| Feel | Browser | Haptics, no browser bars |
+| Updates | As soon as you deploy | Server changes at once, screen changes with a new build |
+| Works offline | No | No |
+| To publish your own | Any Node host | A Mac, Xcode and a paid Apple Developer account |
+
+The app is this repository's `public/` folder in a [Capacitor](https://capacitorjs.com) shell,
+so there's no second codebase. [More about the app](docs/ios.md).
 
 ## How it works
 
@@ -106,6 +136,7 @@ read in `public/` is what runs.
 | [`public/style.css`](public/style.css) | The whole look, tokens at the top |
 | [`public/bridge.js`](public/bridge.js) | Where the app and the website differ |
 | [`ios/`](ios) | The Capacitor Xcode project |
+| [`docs/tutorial/`](docs/tutorial) | The animation above, and how it's made |
 
 ## Make it yours
 

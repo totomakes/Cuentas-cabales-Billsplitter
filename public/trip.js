@@ -959,7 +959,7 @@ export function bindTrip({ onName, onLeave, onScan }) {
 
   document.getElementById("scan-receipt")?.addEventListener("click", onScan);
   document.getElementById("manual-receipt")?.addEventListener("click", () =>
-    addReceipt({ manual: true, currency: state.summary.base }, "Adding…")
+    addReceipt({ manual: true, currency: state.summary.base }, S.adding)
   );
 
   document.getElementById("share-btn")?.addEventListener("click", () =>

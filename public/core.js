@@ -76,24 +76,45 @@ export function m(units, code) {
  * Because this is the ONLY fetch in the client, that is the entire difference.
  */
 export async function api(path, opts) {
-  const res = await fetch(apiBase() + path, {
-    headers: { "Content-Type": "application/json" },
-    credentials: "include", // carry the session cookie, cross-origin in the app
-    ...opts,
-  });
+  let res;
+  try {
+    res = await fetch(apiBase() + path, {
+      headers: { "Content-Type": "application/json" },
+      credentials: "include", // carry the session cookie, cross-origin in the app
+      ...opts,
+    });
+  } catch {
+    throw new Error(S.noConnection); // the browser's own words are "Failed to fetch"
+  }
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+  // `message` is for the screen; code should look at `status`.
+  if (!res.ok) throw Object.assign(new Error(serverError(body.error)), { status: res.status });
   return body;
+}
+
+/** The API speaks English. Say it in the interface's language. */
+export function serverError(text = "") {
+  for (const [said, shown] of Object.entries(S.serverErrors)) {
+    const [start, end] = said.split("{}");
+    if (end === undefined ? text === said : text.startsWith(start) && text.endsWith(end)) {
+      return end === undefined ? shown : shown.replace("{}", () => text.slice(start.length, text.length - end.length));
+    }
+  }
+  return S.somethingFailed;
 }
 
 /**
  * Read a typed amount strictly. parseFloat happily takes the first number it
  * sees, so "12abc" became 12 and "3,50" became 3 — a typo silently rewriting
- * the bill. Anything that isn't wholly a number is NaN; a decimal comma is
- * accepted because half the world writes prices that way.
+ * the bill. Anything that isn't wholly a number is NaN.
+ *
+ * A comma is a decimal in "3,50" and a thousands mark in "1,000", so three
+ * digits after it decide. Reading the second as a decimal charged $1.
  */
 export function parseAmount(raw) {
-  const s = String(raw ?? "").trim().replace(/\s/g, "").replace(",", ".");
+  let s = String(raw ?? "").trim().replace(/\s/g, "");
+  if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replaceAll(",", "");
+  else s = s.replace(",", ".");
   if (!/^\d*\.?\d+$/.test(s)) return NaN;
   return Number(s);
 }

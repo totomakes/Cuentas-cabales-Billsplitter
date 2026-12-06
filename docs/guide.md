@@ -3,6 +3,10 @@
 Every screen, in the order you'd meet it. Button labels are quoted in Spanish because
 that's what's on them.
 
+<img src="images/hero.png" alt="Four screens: the home page, people claiming dishes, what each person owes, and a trip being settled up" width="100%">
+
+In a hurry? [Watch it in 49 seconds](https://totomakes.github.io/Cuentas-cabales-Billsplitter/docs/tutorial/).
+
 - [Splitting one bill](#splitting-one-bill)
 - [Doing it for everyone](#doing-it-for-everyone)
 - [A trip](#a-trip)

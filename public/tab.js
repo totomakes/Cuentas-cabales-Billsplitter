@@ -58,6 +58,16 @@ export function pollTab() {
   startPolling(refreshTab);
 }
 
+/**
+ * Put a line back as it was after a refused write. The poll can't do it: a
+ * refused write never bumps the version it watches, so the phantom tick would
+ * sit there all meal.
+ */
+function restoreClaims(itemId, before) {
+  const live = state.tab?.items.find((i) => i.id === itemId);
+  if (live) live.claimedBy = before;
+}
+
 async function toggleClaim(itemId) {
   if (!state.me) { render(); return; } // name gate will show
   const item = state.tab.items.find((i) => i.id === itemId);
@@ -79,12 +89,7 @@ async function toggleClaim(itemId) {
       const row = rows.find((r) => r.name.toLowerCase() === state.me.toLowerCase());
       announce(S.announceClaim(item.name, mine, money(row ? row.total : 0)));
     },
-    () => {
-      // The poll cannot repair this on its own: a refused write never bumps the
-      // version it watches, so the phantom tick would sit there all meal.
-      const live = state.tab.items.find((i) => i.id === itemId);
-      if (live) live.claimedBy = before;
-    }
+    () => restoreClaims(itemId, before)
   );
 }
 
@@ -153,40 +158,55 @@ async function assignItem(itemId) {
   if (!name) return;
   const item = state.tab.items.find((i) => i.id === itemId);
   if (!item) return;
-  const has = item.claimedBy.some((n) => n.toLowerCase() === name.toLowerCase());
+  const before = [...(item.claimedBy || [])]; // to put back if the write is refused
+  const has = before.some((n) => n.toLowerCase() === name.toLowerCase());
   // optimistic
   if (has) item.claimedBy = item.claimedBy.filter((n) => n.toLowerCase() !== name.toLowerCase());
   else item.claimedBy.push(name);
-  state.undo.push({ itemId, name, wasClaimed: has });
+  const step = { itemId, name, wasClaimed: has };
+  state.undo.push(step);
   if (state.undo.length > 30) state.undo.shift();
   navigator.vibrate?.(8);
   render();
-  await attempt(async () => {
-    const { tab } = await api(`/api/tabs/${state.tab.id}/assign`, {
-      method: "POST",
-      body: JSON.stringify({ itemId, name, claimed: !has }),
-    });
-    state.tab = tab;
-  });
+  await attempt(
+    async () => {
+      const { tab } = await api(`/api/tabs/${state.tab.id}/assign`, {
+        method: "POST",
+        body: JSON.stringify({ itemId, name, claimed: !has }),
+      });
+      state.tab = tab;
+    },
+    () => {
+      restoreClaims(itemId, before);
+      state.undo = state.undo.filter((s) => s !== step); // it never happened
+    }
+  );
 }
 
 async function undoLast() {
   const last = state.undo.pop();
   if (!last) return;
   const item = state.tab.items.find((i) => i.id === last.itemId);
+  const before = [...(item?.claimedBy || [])];
   if (item) {
     const has = item.claimedBy.some((n) => n.toLowerCase() === last.name.toLowerCase());
     if (last.wasClaimed && !has) item.claimedBy.push(last.name);
     else if (!last.wasClaimed && has) item.claimedBy = item.claimedBy.filter((n) => n.toLowerCase() !== last.name.toLowerCase());
   }
   render();
-  await attempt(async () => {
-    const { tab } = await api(`/api/tabs/${state.tab.id}/assign`, {
-      method: "POST",
-      body: JSON.stringify({ itemId: last.itemId, name: last.name, claimed: last.wasClaimed }),
-    });
-    state.tab = tab;
-  });
+  await attempt(
+    async () => {
+      const { tab } = await api(`/api/tabs/${state.tab.id}/assign`, {
+        method: "POST",
+        body: JSON.stringify({ itemId: last.itemId, name: last.name, claimed: last.wasClaimed }),
+      });
+      state.tab = tab;
+    },
+    () => {
+      restoreClaims(last.itemId, before);
+      state.undo.push(last); // still there to undo
+    }
+  );
 }
 
 // Names this device has used before, so a regular group adds each other in one

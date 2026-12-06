@@ -5,10 +5,10 @@
   "description": "Scan a receipt, let everyone tap what they had, and split the bill to the exact cent. No accounts, no install.",
   "license": "MIT",
   "author": "BuruLabs",
-  "homepage": "https://github.com/totomakes/cuentas-cabales-open#readme",
+  "homepage": "https://github.com/totomakes/Cuentas-cabales-Billsplitter#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/totomakes/cuentas-cabales-open.git"
+    "url": "git+https://github.com/totomakes/Cuentas-cabales-Billsplitter.git"
   },
   "type": "module",
   "scripts": {

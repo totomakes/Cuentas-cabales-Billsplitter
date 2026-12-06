@@ -1,0 +1,32 @@
+# Publishes the animated tutorial to GitHub Pages. Only the files it needs: the
+# app itself has a server and can't run there.
+name: pages
+on:
+  push:
+    branches: [main]
+    paths: [docs/tutorial/**, public/style.css, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  tutorial:
+    # Forks keep their own Pages settings, so don't fail there.
+    if: github.repository == 'totomakes/Cuentas-cabales-Billsplitter'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p _site/docs/tutorial _site/public
+          cp docs/tutorial/index.html docs/tutorial/screens.js _site/docs/tutorial/
+          cp public/style.css public/favicon.ico public/og.png _site/public/
+          echo '<!DOCTYPE html><meta charset="utf-8"><title>Cuentas Cabales</title><meta http-equiv="refresh" content="0; url=docs/tutorial/"><a href="docs/tutorial/">Tutorial</a>' > _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: deploy
+        uses: actions/deploy-pages@v4
