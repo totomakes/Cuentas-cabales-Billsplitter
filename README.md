@@ -6,8 +6,6 @@
 
 No accounts. No install. Just a four-letter code.
 
-### [Try it at cuentascabales.burulabs.com](https://cuentascabales.burulabs.com)
-
 [![tests](https://github.com/totomakes/Cuentas-cabales-Billsplitter/actions/workflows/test.yml/badge.svg)](https://github.com/totomakes/Cuentas-cabales-Billsplitter/actions/workflows/test.yml)
 [![MIT](https://img.shields.io/badge/licence-MIT-2e7d4f)](LICENSE)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-142019)](package.json)
@@ -29,11 +27,10 @@ The interface is in Spanish. The code, comments and docs are in English.
 
 ## Try it
 
-**In your browser:** open [cuentascabales.burulabs.com](https://cuentascabales.burulabs.com) and tap
-**Ver una cuenta de ejemplo** for a sample bill. It's a shared public site, so don't
-put anything private in it.
+You run your own copy, with your own key. It takes about two minutes and needs
+[Node 22 or newer](https://nodejs.org). There's no database and no build step.
 
-**On your computer:** you need [Node 22 or newer](https://nodejs.org). No keys, no database, no build step.
+**1. Start it.** This part works without a key.
 
 ```bash
 git clone https://github.com/totomakes/Cuentas-cabales-Billsplitter.git
@@ -46,14 +43,18 @@ cd Cuentas-cabales-Billsplitter && npm install && npm start
 Open <http://localhost:4177> and tap **Ver una cuenta de ejemplo**. Open the link
 it gives you in a private window, pick another name, and watch the two update each other.
 
-To read real receipts, get a [free Gemini key](https://aistudio.google.com/apikey) and
-restart with it:
+**2. Add your key to scan real receipts.** Get a
+[free Gemini key](https://aistudio.google.com/apikey), then make your settings file:
 
 ```bash
 cp .env.example .env
 ```
 
-Then fill in `GEMINI_API_KEY` in `.env`. Claude works too.
+Paste the key after `GEMINI_API_KEY=` in `.env` and restart. The key stays on your server:
+it never reaches the browser, and git ignores `.env`. A Claude key works too.
+
+**3. Use it with friends.** Phones need an address they can reach, so
+[put it online](docs/self-hosting.md), for example on Vercel.
 
 ## What it does
 

@@ -56,7 +56,7 @@ a host, use its environment settings.
 | Variable | What it does |
 |---|---|
 | `GEMINI_API_KEY` | Reads receipts with Gemini. [Free key](https://aistudio.google.com/apikey). `GOOGLE_API_KEY` works too |
-| `GEMINI_MODEL` | Default `gemini-flash-latest` |
+| `GEMINI_MODEL` | Default `gemini-flash-lite-latest`, with `gemini-flash-latest` as backup. Set it and only that model is used |
 | `ANTHROPIC_API_KEY` | Reads receipts with Claude, when there's no Gemini key |
 | `ANTHROPIC_MODEL` | Default `claude-opus-5` |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Storage. `KV_REST_API_URL` and `KV_REST_API_TOKEN` work too |

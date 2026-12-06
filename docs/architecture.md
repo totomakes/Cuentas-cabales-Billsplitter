@@ -183,7 +183,8 @@ tax and total.
 2. The server checks that it really is an image before spending a request on it.
 3. Gemini reads it if there's a Gemini key, otherwise Claude. With neither, you get a
    sample receipt.
-4. If the model is busy it waits and retries, and if that fails it says the reader is busy.
+4. Each try has a time limit. If Gemini's quick model is busy, slow or out of quota, a
+   second model gets a turn, and if that fails too the app says the reader is busy.
    Telling people their photo is bad when it isn't is the worst possible error message.
 5. "3 × Cerveza" becomes three items whose prices sum to the printed line.
 

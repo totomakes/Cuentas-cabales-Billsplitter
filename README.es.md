@@ -6,8 +6,6 @@
 
 Sin cuentas. Sin descargas. Solo un código de cuatro letras.
 
-### [Pruébala en cuentascabales.burulabs.com](https://cuentascabales.burulabs.com)
-
 [English](README.md)
 
 <a href="https://totomakes.github.io/Cuentas-cabales-Billsplitter/docs/tutorial/?lang=es"><img src="docs/tutorial/tutorial-es.webp" alt="Animación: se fotografía una cuenta, tres amigos entran con un código y marcan lo que pidieron, aparece el dueño del flan y todo sale cabal. Después se salda un viaje." width="100%"></a>
@@ -21,10 +19,10 @@ hecha con el mismo código. El código es abierto: puedes leerlo, cambiarlo y mo
 
 ## Pruébala
 
-**En el navegador:** abre [cuentascabales.burulabs.com](https://cuentascabales.burulabs.com) y toca
-**Ver una cuenta de ejemplo**. Es un sitio público y compartido: no pongas nada privado.
+Montas tu propia copia, con tu propia clave. Toma unos dos minutos y necesitas
+[Node 22 o más nuevo](https://nodejs.org).
 
-**En tu computadora:** necesitas [Node 22 o más nuevo](https://nodejs.org). No hace falta ninguna clave.
+**1. Arráncala.** Esta parte funciona sin clave.
 
 ```bash
 git clone https://github.com/totomakes/Cuentas-cabales-Billsplitter.git
@@ -34,9 +32,20 @@ git clone https://github.com/totomakes/Cuentas-cabales-Billsplitter.git
 cd Cuentas-cabales-Billsplitter && npm install && npm start
 ```
 
-Abre <http://localhost:4177> y toca **Ver una cuenta de ejemplo**. Para leer cuentas
-de verdad, copia `.env.example` a `.env` y pon una
-[clave gratis de Gemini](https://aistudio.google.com/apikey).
+Abre <http://localhost:4177> y toca **Ver una cuenta de ejemplo**.
+
+**2. Pon tu clave para escanear cuentas de verdad.** Saca una
+[clave gratis de Gemini](https://aistudio.google.com/apikey) y crea tu archivo de ajustes:
+
+```bash
+cp .env.example .env
+```
+
+Pega la clave después de `GEMINI_API_KEY=` en `.env` y reinicia. La clave se queda en tu
+servidor: nunca llega al navegador y git ignora `.env`.
+
+**3. Úsala con amigos.** Los teléfonos necesitan una dirección a la que puedan entrar:
+[cómo publicarla](docs/self-hosting.md) (en inglés), por ejemplo en Vercel.
 
 ## Qué hace
 
