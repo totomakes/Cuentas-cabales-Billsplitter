@@ -13,7 +13,7 @@ const fail = (status, message) => () => Response.json({ error: { message } }, { 
 const timeout = () => { throw new DOMException("too slow", "TimeoutError"); };
 
 let asked;
-const LITE = "gemini-flash-lite-latest", BACKUP = "gemini-flash-latest";
+const LITE = "gemini-flash-lite-latest";
 function replies(...list) {
   globalThis.fetch = async (url, opts) => {
     assert.ok(opts.signal, "every try has a time limit");
@@ -23,26 +23,30 @@ function replies(...list) {
 }
 beforeEach(() => { asked = []; });
 
-test("the quick model is asked first", async () => {
+test("the quick model reads it", async () => {
   replies(answer);
   assert.deepEqual(await parseReceiptImage("x", "image/jpeg"), good);
   assert.deepEqual(asked, [LITE]);
 });
 
-test("slow, busy or out of quota: the backup model gets a turn", async () => {
-  for (const problem of [timeout, fail(503, "high demand"), fail(429, "quota")]) {
+test("slow or busy: it tries again", async () => {
+  for (const problem of [timeout, fail(503, "high demand")]) {
     asked = [];
     replies(problem, problem, answer);
     assert.deepEqual(await parseReceiptImage("x", "image/jpeg"), good);
-    assert.deepEqual(asked, [LITE, LITE, BACKUP]);
+    assert.deepEqual(asked, [LITE, LITE, LITE]);
   }
 });
 
 test("when every try fails, the message blames the reader and not the photo", async () => {
   replies(timeout, timeout, timeout);
   await assert.rejects(parseReceiptImage("x", "image/jpeg"), (e) => e.status === 503 && e.expose && /busy/.test(e.message));
-  replies(fail(429, "quota"), fail(429, "quota"), fail(429, "quota"));
+});
+
+test("out of quota: it says so instead of asking again", async () => {
+  replies(fail(429, "quota"));
   await assert.rejects(parseReceiptImage("x", "image/jpeg"), (e) => e.status === 429 && e.expose);
+  assert.equal(asked.length, 1);
 });
 
 test("a bad key fails at once and its text is not shown to people", async () => {
