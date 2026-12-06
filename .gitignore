@@ -1,0 +1,19 @@
+node_modules/
+.DS_Store
+
+# Local data and secrets. Only the empty example is committed.
+data/
+.env*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+.vercel
+.claude/
+
+# Capacitor / iOS build output (the ios/ project itself IS committed)
+ios/App/Pods/
+ios/App/build/
+ios/App/App/public/
+DerivedData/
+xcuserdata/

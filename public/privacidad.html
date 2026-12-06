@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Privacidad — Cuentas Cabales</title>
+<meta name="description" content="Qué datos maneja Cuentas Cabales, a dónde van y cuánto duran." />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<style>
+  .doc { max-width: 46rem; margin: 0 auto; }
+  .doc h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; margin: 26px 0 8px; }
+  .doc p, .doc li { font-size: 14.5px; line-height: 1.65; }
+  .doc ul { padding-left: 1.1rem; margin: 6px 0; }
+  .doc .updated { font-size: 12px; color: var(--ink-faint); }
+  .doc a { color: var(--stamp); }
+</style>
+</head>
+<body>
+<!--
+  A starting point, not legal advice. It describes what this code does with
+  accounts switched off, which is the default. You run the server, so read it,
+  correct it for your setup, and put your own contact address at the bottom. If
+  you set ACCOUNTS_ENABLED, also describe what an account stores (docs/ios.md).
+-->
+<main class="table-surface">
+  <article class="receipt doc">
+    <h1 class="brand"><span class="l1">CUENTAS</span><span class="l2">CABALES<span class="dot">.</span></span></h1>
+    <p class="tagline">** privacidad **</p>
+    <hr class="rule" />
+    <p class="updated">Última actualización: 6 de diciembre de 2026</p>
+
+    <p>Cuentas Cabales divide cuentas entre amigos. Guardamos lo mínimo para que
+      eso funcione y nada más. No vendemos datos, no mostramos publicidad y no
+      usamos rastreadores de terceros.</p>
+
+    <h2>Qué guardamos</h2>
+    <p>No hay registro. Para que varias personas marquen la misma cuenta:</p>
+    <ul>
+      <li><b>Tu nombre</b> se guarda en nuestro servidor, ligado a una cookie de
+        tu dispositivo que dura un año, y se muestra a quienes comparten esa
+        cuenta o viaje, para que sepan quién marcó qué.</li>
+      <li><b>Lo que marcas</b> — ítems, montos, propina, quién pagó — se guarda
+        junto a esa cuenta o viaje. Cualquiera que tenga el código puede verlo y
+        cambiarlo.</li>
+      <li><b>Notificaciones (app de iOS):</b> si las aceptas, guardamos el token
+        que Apple asigna a tu dispositivo, para avisarte de pagos y cierres de
+        viaje. Vence a los 180 días sin uso.</li>
+    </ul>
+    <p>Las tipografías se cargan desde Google Fonts, así que Google recibe la
+      dirección IP de quien abre la página.</p>
+
+    <h2>Fotos de cuentas</h2>
+    <p>Cuando escaneas una cuenta, la foto se manda a un servicio de lectura
+      automática — <b>Google Gemini</b>, o <b>Anthropic Claude</b> según la
+      configuración — para sacar las líneas y los montos.</p>
+    <p><b>Nosotros no guardamos la foto.</b> Lo único que queda es el texto de las líneas: nombre del ítem y precio.
+      Esos proveedores tratan la imagen bajo sus propias políticas
+      (<a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Google</a>,
+      <a href="https://www.anthropic.com/legal/privacy" rel="noopener">Anthropic</a>).</p>
+
+    <h2>Cuánto dura</h2>
+    <ul>
+      <li><b>Los viajes</b> se borran automáticamente 30 días después del
+        último cambio.</li>
+      <li><b>Las cuentas sueltas</b> no vencen solas; escríbenos si quieres que
+        borremos una.</li>
+    </ul>
+
+    <h2>Borrar tus datos</h2>
+    <p>Escríbenos con el código de la cuenta o del viaje y lo borramos. Ten en
+      cuenta que otras personas pueden seguir saldando con él.</p>
+
+    <h2>Niños</h2>
+    <p>La app no está dirigida a menores de 13 años y no recolectamos datos de
+      ellos a propósito.</p>
+
+    <h2>Contacto</h2>
+    <p>Dudas sobre privacidad o solicitudes de borrado:
+      <a href="mailto:support@example.com">support@example.com</a>.</p>
+
+    <hr class="rule faint" />
+    <p class="small center"><a href="/">← volver a la app</a> · <a href="/soporte">soporte</a></p>
+  </article>
+</main>
+</body>
+</html>

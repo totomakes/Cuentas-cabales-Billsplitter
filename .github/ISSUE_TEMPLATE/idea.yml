@@ -1,0 +1,15 @@
+name: An idea
+description: Something that would make splitting a bill easier
+labels: [enhancement]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: What were you trying to do?
+      description: The moment at the table is more useful than the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would have helped?

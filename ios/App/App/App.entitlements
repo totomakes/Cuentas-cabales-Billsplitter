@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- "development" covers builds run from Xcode. Distribution signing switches
+	     it to production, for TestFlight as well as the App Store. -->
+	<key>aps-environment</key>
+	<string>development</string>
+
+	<!-- A shared /t/CODE link opens the app when it is installed and the
+	     website when it isn't. That keeps the no-download join loop intact
+	     and upgrades it rather than replacing it. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:split.example.com</string>
+		<string>applinks:beta.split.example.com</string>
+	</array>
+
+	<!-- Only used once ACCOUNTS_ENABLED is on. See docs/ios.md. -->
+	<key>com.apple.developer.applesignin</key>
+	<array>
+		<string>Default</string>
+	</array>
+</dict>
+</plist>

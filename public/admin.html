@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Cuentas Cabales — Admin</title>
+<style>
+  :root{
+    --felt:#142019; --panel:#1b2a21; --panel2:#213329; --line:#2f4438;
+    --paper:#faf6ec; --ink:#e9e6dc; --faint:#8ea395; --stamp:#d64533; --ok:#7fd6a2;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--mono);background:var(--felt);color:var(--ink);min-height:100vh;font-size:13px;line-height:1.5}
+  a{color:var(--ok)}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px 22px;border-bottom:1px solid var(--line)}
+  header h1{font-size:16px;letter-spacing:.12em;text-transform:uppercase}
+  header .dot{color:var(--stamp)}
+  header .meta{color:var(--faint);font-size:11px}
+  header .spacer{flex:1}
+  button{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;
+    border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 12px;border-radius:6px}
+  button:hover{border-color:var(--faint)}
+  button.stamp{background:var(--stamp);border-color:var(--stamp);color:#fff}
+  main{padding:18px 22px 60px;max-width:1200px;margin:0 auto}
+  .gate{max-width:420px;margin:12vh auto;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  .gate h2{font-size:15px;margin-bottom:8px;letter-spacing:.08em;text-transform:uppercase}
+  .gate p{color:var(--faint);font-size:12px;margin-bottom:16px}
+  .gate input{width:100%;font-family:var(--mono);font-size:14px;padding:11px;border-radius:8px;border:1px solid var(--line);
+    background:var(--felt);color:var(--ink);outline:none;margin-bottom:12px}
+  .gate input:focus{border-color:var(--stamp)}
+  .gate .err{color:var(--stamp);font-size:12px;margin-top:8px;min-height:16px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .card .v{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .card .sub{font-size:11px;color:var(--faint);margin-top:2px}
+  .card .v.money{color:var(--ok)}
+  section{margin-bottom:30px}
+  section h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:10px;
+    border-bottom:1px solid var(--line);padding-bottom:6px}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:520px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--faint);font-weight:400;text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;position:sticky;top:0;background:var(--panel2)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:var(--panel)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;border-radius:999px;padding:1px 8px;border:1px solid var(--line)}
+  .pill.real{color:var(--ok);border-color:#2c6}
+  .pill.manual{color:#e9c46a;border-color:#7a6}
+  .pill.demo{color:var(--faint)}
+  .names{color:var(--faint);white-space:normal}
+  .empty{color:var(--faint);padding:20px;text-align:center}
+  .note{color:var(--faint);font-size:11px;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const KEY_STORE = "cc:adminkey";
+const root = document.getElementById("root");
+// Tabs store a bare symbol ("$"); trips store an ISO code ("GTQ") that reads
+// better with a space after it.
+const money = (n, c="$") => `${esc(c)}${c.length>2?" ":""}${(Number(n)||0).toFixed(2)}`;
+const when = (ms) => ms ? new Date(ms).toLocaleString() : "—";
+const esc = (s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Hide throwaway test data by default — the real numbers are what matter.
+let REAL_ONLY = localStorage.getItem("cc:realonly") !== "0";
+
+async function fetchOverview(key){
+  const res = await fetch(`/api/admin/overview${REAL_ONLY?"?real=1":""}`,{headers:{"x-admin-key":key}});
+  if(res.status===401) throw new Error("Wrong key.");
+  if(res.status===404) throw new Error("Admin is not enabled on this server (ADMIN_KEY not set).");
+  if(!res.ok) throw new Error("Request failed ("+res.status+").");
+  return res.json();
+}
+
+function gate(err=""){
+  root.innerHTML = `
+    <div class="gate">
+      <h2>Cuentas Cabales<span style="color:var(--stamp)">.</span> Admin</h2>
+      <p>Enter the admin key to view analytics.</p>
+      <input id="key" type="password" placeholder="admin key" autofocus />
+      <button class="stamp" id="go" style="width:100%">Unlock</button>
+      <div class="err">${esc(err)}</div>
+    </div>`;
+  const go = async ()=>{
+    const key = document.getElementById("key").value.trim();
+    if(!key) return;
+    try{ const data = await fetchOverview(key); localStorage.setItem(KEY_STORE,key); dashboard(data,key); }
+    catch(e){ gate(e.message); }
+  };
+  document.getElementById("go").onclick = go;
+  document.getElementById("key").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+}
+
+function statCards(t){
+  const c = (k,v,sub="",cls="")=>`<div class="card"><div class="k">${k}</div><div class="v ${cls}">${v}</div>${sub?`<div class="sub">${sub}</div>`:""}</div>`;
+  // Volume spans tabs and trips, and trips are billed in their own base
+  // currency — so show each currency rather than one fictional total.
+  const by = t.billedByCurrency || [];
+  const headline = by.length ? money(by[0].amount, by[0].currency) : money(0);
+  const rest = by.slice(1).map(x=>money(x.amount,x.currency)).join(" · ");
+  return `<div class="cards">
+    ${c("Total billed", headline, rest ? `+ ${rest}` : "tabs + trips, excl. demo", "money")}
+    ${c("Real bills", t.real, `${t.manual} manual · ${t.demo} demo`)}
+    ${c("Trips", t.realTrips, `${t.openTrips||0} open · ${t.closedTrips||0} closed`)}
+    ${c("Trip receipts", t.tripReceipts, "scanned on trips")}
+    ${c("People", t.uniquePeople, `${t.namedSessions} named sessions`)}
+    ${c("Businesses", t.restaurants, "distinct venues")}
+    ${c("Avg tab", money(t.avgBill), "single bills only", "money")}
+    ${c("Sessions", t.sessions, "devices seen")}
+  </div>`;
+}
+
+function restaurantTable(rows){
+  if(!rows.length) return `<div class="empty">No businesses yet — real scans will populate this.</div>`;
+  return `<div class="tablewrap"><table><thead><tr>
+    <th>Business</th><th class="num">Bills</th><th class="num">Total billed</th><th class="num">Avg bill</th><th class="num">Avg tip</th>
+  </tr></thead><tbody>${rows.map(r=>`<tr>
+    <td>${esc(r.name)}</td><td class="num">${r.tabs}</td><td class="num">${money(r.totalBilled)}</td>
+    <td class="num">${money(r.avgBill)}</td><td class="num">${(r.avgTipPct||0).toFixed(0)}%</td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
+
+function peopleTable(rows){
+  if(!rows.length) return `<div class="empty">Nobody has claimed anything yet.</div>`;
+  return `<div class="tablewrap"><table><thead><tr>
+    <th>Person</th><th class="num">Tabs</th><th class="num">Trips</th><th class="num">Consumed</th>
+  </tr></thead><tbody>${rows.map(p=>`<tr>
+    <td>${esc(p.name)}</td>
+    <td class="num">${p.tabs}</td>
+    <td class="num">${p.trips||0}</td>
+    <td class="num">${(p.claimed||[]).map(c=>money(c.amount,c.currency)).join(" · ")||money(p.totalClaimed)}</td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
+
+function tabsTable(rows){
+  if(!rows.length) return `<div class="empty">No tabs yet.</div>`;
+  return `<div class="tablewrap"><table><thead><tr>
+    <th>Code</th><th>Created</th><th>Business</th><th>Type</th>
+    <th class="num">Items</th><th class="num">People</th><th class="num">Subtotal</th>
+    <th class="num">Tip</th><th class="num">Bill total</th><th>Who</th>
+  </tr></thead><tbody>${rows.map(t=>`<tr>
+    <td><b>${esc(t.id)}</b></td>
+    <td>${when(t.createdAt)}</td>
+    <td>${esc(t.restaurant||"—")}</td>
+    <td><span class="pill ${t.kind}">${t.kind}</span></td>
+    <td class="num">${t.itemCount}</td>
+    <td class="num">${t.participantCount}</td>
+    <td class="num">${money(t.subtotal,t.currency)}</td>
+    <td class="num">${t.tipPercent}%</td>
+    <td class="num">${money(t.billTotal,t.currency)}</td>
+    <td class="names">${t.participants.map(esc).join(", ")||"—"}</td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
+
+// Each trip totals in its own base currency, so amounts are shown per row
+// rather than summed into a single figure.
+function tripsTable(rows){
+  if(!rows.length) return `<div class="empty">No trips yet.</div>`;
+  return `<div class="tablewrap"><table><thead><tr>
+    <th>Code</th><th>Trip</th><th>Started</th><th>Last change</th><th>Type</th>
+    <th class="num">Receipts</th><th class="num">People</th><th>Currencies</th>
+    <th class="num">Billed</th><th class="num">Unassigned</th><th>Settle</th><th>Expires</th>
+  </tr></thead><tbody>${rows.map(t=>`<tr>
+    <td><b>${esc(t.id)}</b></td>
+    <td>${esc(t.name||"—")}</td>
+    <td>${when(t.createdAt)}</td>
+    <td>${when(t.updatedAt)}</td>
+    <td><span class="pill ${t.demo?"demo":"real"}">${t.demo?"demo":"real"}</span></td>
+    <td class="num">${t.receipts}</td>
+    <td class="num">${t.people}</td>
+    <td>${t.currencies.map(esc).join(", ")||"—"}</td>
+    <td class="num">${t.billed==null?"—":money(t.billed,t.baseCurrency)}</td>
+    <td class="num">${t.unassigned==null?"—":money(t.unassigned,t.baseCurrency)}</td>
+    <td>${t.status==="closed"
+        ? `<span class="pill real">closed</span>`
+        : t.status==="square"
+          ? `<span class="pill manual">square</span>`
+          : `<span class="pill demo">${t.openTransfers} open</span>`}</td>
+    <td>${when(t.expiresAt)}</td>
+  </tr>`).join("")}</tbody></table></div>`;
+}
+
+function dashboard(data, key){
+  root.innerHTML = `
+    <header>
+      <h1>Cuentas Cabales<span class="dot">.</span> Admin</h1>
+      <span class="meta">backend: ${esc(data.backend)} · ${data.totals.tabs} tabs · generated ${when(data.generatedAt)}</span>
+      <span class="spacer"></span>
+      <button id="toggle-real" class="${REAL_ONLY?"stamp":""}">${REAL_ONLY?"Real data only":"Showing all data"}</button>
+      <button id="refresh">Refresh</button>
+      <button id="logout">Lock</button>
+    </header>
+    <main>
+      ${statCards(data.totals)}
+      <section><h3>Businesses</h3>${restaurantTable(data.restaurants)}<div class="note">Demo/sample tabs are excluded from money metrics.</div></section>
+      <section><h3>People</h3>${peopleTable(data.people)}</section>
+      <section><h3>All tabs</h3>${tabsTable(data.tabs)}</section>
+      <section><h3>Trips</h3>${tripsTable(data.trips||[])}<div class="note">Trips expire 30 days after their last change.</div></section>
+    </main>`;
+  document.getElementById("refresh").onclick = async ()=>{
+    try{ dashboard(await fetchOverview(key), key); }catch(e){ gate(e.message); }
+  };
+  document.getElementById("toggle-real").onclick = async ()=>{
+    REAL_ONLY = !REAL_ONLY;
+    localStorage.setItem("cc:realonly", REAL_ONLY?"1":"0");
+    try{ dashboard(await fetchOverview(key), key); }catch(e){ gate(e.message); }
+  };
+  document.getElementById("logout").onclick = ()=>{ localStorage.removeItem(KEY_STORE); gate(); };
+}
+
+(async function init(){
+  const saved = localStorage.getItem(KEY_STORE);
+  if(saved){ try{ return dashboard(await fetchOverview(saved), saved); }catch{ /* fall to gate */ } }
+  gate();
+})();
+</script>
+</body>
+</html>

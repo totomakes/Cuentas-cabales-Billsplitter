@@ -1,0 +1,26 @@
+{
+  "appId": "com.example.cuentascabales",
+  "appName": "Cuentas Cabales",
+  "webDir": "public",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#142019",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "server": {
+    "iosScheme": "capacitor"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 600,
+      "backgroundColor": "#142019"
+    },
+    "PushNotifications": {
+      "presentationOptions": ["alert", "sound", "badge"]
+    },
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
