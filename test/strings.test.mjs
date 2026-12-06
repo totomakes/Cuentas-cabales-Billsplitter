@@ -19,9 +19,9 @@ test("no missing strings", () => {
 
 test("every error the server can send has a translation", () => {
   const said = new Set();
-  for (const file of ["app", "trips", "receipts"]) {
+  for (const file of ["app", "trips", "receipts", "limits"]) {
     const src = fs.readFileSync(new URL(`../lib/${file}.js`, import.meta.url), "utf8");
-    for (const [, plain, filled] of src.matchAll(/(?:error: |userError\(|err\.message : )(?:"([^"]+)"|`([^`]+)`)/g)) {
+    for (const [, plain, filled] of src.matchAll(/(?:error: |message: |userError\(|err\.message : )(?:"([^"]+)"|`([^`]+)`)/g)) {
       said.add(plain ?? filled.replace(/\$\{[^}]*\}/g, "{}"));
     }
   }

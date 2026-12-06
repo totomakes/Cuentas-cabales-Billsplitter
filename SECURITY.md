@@ -16,7 +16,7 @@ this.
 | | |
 |---|---|
 | **Codes are short** | A bill's code is 4 characters from a set of 31, about 924,000 combinations. A trip's is 6, about 887 million. A bill's code is easy to type and possible to guess. |
-| **There is no rate limiting** | Nothing in this code slows down someone trying codes, or someone sending photos to run up your OCR usage. Add limits at your host or proxy before opening it to the public. |
+| **Only photos are limited** | One connection gets 20 photos an hour and 60 a day ([`limits.js`](lib/limits.js)). Nothing slows down someone trying codes, and many connections together can still use up your OCR quota. Add limits at your host or proxy before opening it to the public. The photo limit trusts the last address in `X-Forwarded-For`, so run it behind a proxy that sets that header. |
 | **Names aren't verified** | You are whoever you say you are. Two people who type "Ana" are the same Ana on that bill. |
 | **Bills don't expire** | Trips are deleted 30 days after the last change. Single bills stay until you delete them from storage. |
 | **Account details are stored as plain JSON** | Accounts are off by default. If you turn them on, saved bank details are only as protected as your database. |
@@ -42,7 +42,7 @@ confidential.
 
 ## Before you go public
 
-- [ ] Put rate limits on `/api/*`, tightest on `POST /api/tabs` and `POST /api/trips/:id/receipts`
+- [ ] Put rate limits on `/api/*`
 - [ ] Set a spending cap with your OCR provider
 - [ ] Make `ADMIN_KEY` long and random, or leave it unset
 - [ ] Serve over HTTPS

@@ -557,6 +557,8 @@ const ES = {
     "The reader couldn't make out any text. Try a straighter, closer photo.": "No se distingue el texto. Toma la foto más recta y más de cerca.",
     "The receipt reader is busy right now — your photo is fine. Give it a moment and tap again.": "El lector está ocupado; tu foto está bien. Espera un momento y vuelve a tocar.",
     "We've hit the reading limit for now. Wait a minute and try again.": "Llegamos al límite de lecturas por ahora. Espera un minuto e inténtalo de nuevo.",
+    "That's a lot of photos from one connection. Type the bill in by hand, or scan again in an hour.": "Son muchas fotos desde la misma conexión. Anota la cuenta a mano o escanea otra vez en una hora.",
+    "That's a lot of photos from one connection. Type the bill in by hand, or scan again tomorrow.": "Son muchas fotos desde la misma conexión. Anota la cuenta a mano o escanea otra vez mañana.",
     "The reader declined this image. Try a clearer photo of just the receipt.": "El lector no aceptó la imagen. Toma una foto clara solo de la cuenta.",
     "No transcription came back. Try again with a clearer photo.": "No salió nada de la foto. Inténtalo con una más clara.",
     "Expected a base64 data URL image (jpeg/png/webp/gif).": "Ese archivo no es una foto que podamos leer.",

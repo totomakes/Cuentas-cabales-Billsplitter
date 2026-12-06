@@ -260,6 +260,6 @@ Worth knowing before you build on it:
 - **A trip is sent whole on every poll.** Hence the limits of 200 receipts and 300 lines.
 - **Push is best effort.** It's sent after the response, and some serverless hosts freeze a
   function at that point. Recording the payment never depends on it.
-- **No rate limiting.** See [SECURITY.md](../SECURITY.md).
+- **Only photos are rate limited.** See [SECURITY.md](../SECURITY.md).
 - **Single bills always use two decimals.** Trips handle yen and dinars correctly.
 - **Error messages from the server are in English** while the interface is in Spanish.
