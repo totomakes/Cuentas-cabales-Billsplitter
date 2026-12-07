@@ -4,7 +4,7 @@ import { S } from "./strings.js";
 import { webBase } from "./bridge.js";
 import {
   state, api, esc, money, render, attempt, withBusy, parseAmount,
-  brandBlock, startPolling, stopPolling, shareUrl, copyToClipboard, announce, confirmAction,
+  brandBlock, startPolling, stopPolling, shareUrl, copyToClipboard, announce, confirmAction, takeItemDraft,
 } from "./core.js";
 import { allocate, evenShares } from "./split.js";
 
@@ -35,6 +35,7 @@ export async function joinTab(code) {
 function openTab(tab) {
   state.tab = tab;
   state.trip = null;
+  state.addOpen = false;
   history.pushState(null, "", `/t/${tab.id}`);
   pollTab();
 }
@@ -100,11 +101,12 @@ const patchTab = (body) =>
   });
 
 async function addItem(name, price) {
+  const putBack = takeItemDraft();
   await attempt(async () => {
     const { tab } = await api(`/api/tabs/${state.tab.id}/items`, { method: "POST", body: JSON.stringify({ name, price }) });
     state.tab = tab;
     state.addOpen = true; // stay open for the next item
-  });
+  }, putBack);
   document.getElementById("new-item-name")?.focus();
 }
 
@@ -307,11 +309,15 @@ async function addToRoster(name) {
   pushRecent(clean);
   state.addDraft = "";
   state.addNote = "";
+  // Empty the field now, not when the save returns: the next name is often typed
+  // before then, and it was being joined to this one or lost.
+  const field = document.getElementById("roster-add");
+  if (field) field.value = "";
   await attempt(async () => {
     const { tab } = await api(`/api/tabs/${state.tab.id}/roster`, { method: "POST", body: JSON.stringify({ name: clean }) });
     state.tab = tab;
     state.brush = clean; // load the pen with whoever you just added
-  });
+  }, () => { if (!state.addDraft) state.addDraft = clean; });
   navigator.vibrate?.(10);
   document.getElementById("roster-add")?.focus();
   revealNewChip(clean, from);
@@ -531,8 +537,8 @@ export function tabView() {
     ${itemsHtml}
     <button class="copy-btn" id="add-item-toggle">${S.addItemToggle}</button>
     <form class="add-item-form ${empty || state.addOpen ? "open" : ""}" id="add-item-form">
-      <input class="field name" id="new-item-name" placeholder="${S.itemNamePlaceholder}" aria-label="${S.itemNamePlaceholder}" maxlength="60" />
-      <input class="field price" id="new-item-price" placeholder="0.00" aria-label="${S.itemPriceLabel}" inputmode="decimal" />
+      <input class="field name" id="new-item-name" data-live="1" data-keep="${tab.id}" placeholder="${S.itemNamePlaceholder}" aria-label="${S.itemNamePlaceholder}" maxlength="60" />
+      <input class="field price" id="new-item-price" data-live="1" data-keep="${tab.id}" placeholder="0.00" aria-label="${S.itemPriceLabel}" inputmode="decimal" />
       <button class="btn" type="submit">${S.add}</button>
     </form>
     <hr class="rule" />
@@ -629,7 +635,7 @@ export function tabBar() {
           <div class="add-panel">
             <div class="add-lead">
               <span class="add-preview" id="add-preview" style="--hue:${nextHue}" aria-hidden="true">${esc(draftLetter)}</span>
-              <input class="add-input" id="roster-add" placeholder="${roster.length ? S.addAFriend : S.whosAtTheTable}"
+              <input class="add-input" id="roster-add" data-live="1" placeholder="${roster.length ? S.addAFriend : S.whosAtTheTable}"
                      value="${esc(state.addDraft || "")}" maxlength="24" autocomplete="off" autocapitalize="words"
                      enterkeyhint="done" aria-label="${S.friendsName}" />
               <button class="add-confirm ${state.addDraft ? "" : "empty"}" id="add-confirm" aria-label="${state.addDraft ? S.addFriendLabel : S.doneAddingLabel}" title="${state.addDraft ? S.addFriend : S.doneAdding}">→</button>
@@ -749,26 +755,27 @@ export function bindTab({ onName, onLeave }) {
     else closeAdd();                 // Enter on an empty field means "I'm done"
   };
   document.getElementById("add-confirm")?.addEventListener("click", commitRoster);
-  rosterAdd?.addEventListener("keydown", (e) => {
+  // The box itself survives repaints (see paint), hence on* and not addEventListener.
+  if (rosterAdd) rosterAdd.onkeydown = (e) => {
     if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); commitRoster(); }
-  });
+  };
   // Live preview: as they type, the avatar fills in with the first letter — the
   // person visibly forms before they commit. Update the DOM directly so we don't
   // re-render (and lose the caret) on every keystroke; keep the draft in state so
   // a background poll-render can't wipe what they've typed.
-  rosterAdd?.addEventListener("input", () => {
+  if (rosterAdd) rosterAdd.oninput = () => {
     state.addDraft = rosterAdd.value;
     const has = rosterAdd.value.trim();
     const prev = document.getElementById("add-preview");
     if (prev) prev.textContent = has ? initial(rosterAdd.value) : "+";
     // Keep the → affordance honest: dim it when it means "done", not "add".
     document.getElementById("add-confirm")?.classList.toggle("empty", !has);
-  });
+  };
   // Keep the sheet above the on-screen keyboard, and make sure the field is in view.
   bindViewportKeyboard();
-  rosterAdd?.addEventListener("focus", () => {
+  if (rosterAdd) rosterAdd.onfocus = () => {
     setTimeout(() => rosterAdd.scrollIntoView({ block: "center", behavior: "smooth" }), 250);
-  });
+  };
   document.querySelectorAll(".recent-chip").forEach((btn) => {
     btn.addEventListener("click", () => addToRoster(btn.dataset.recent));
   });
@@ -821,7 +828,11 @@ export function bindTab({ onName, onLeave }) {
     render();
     if (state.addOpen) document.getElementById("new-item-name")?.focus();
   });
-  document.getElementById("add-item-form")?.addEventListener("submit", (e) => {
+  // On an empty bill the form is open only because there is nothing else. Using it
+  // keeps it open, or the first item someone else adds would close it mid-word.
+  const addForm = document.getElementById("add-item-form");
+  addForm?.querySelectorAll("input").forEach((el) => { el.onfocus = () => { state.addOpen = true; }; });
+  if (addForm) addForm.onsubmit = (e) => {
     e.preventDefault();
     const name = document.getElementById("new-item-name").value.trim();
     const price = parseAmount(document.getElementById("new-item-price").value);
@@ -831,7 +842,7 @@ export function bindTab({ onName, onLeave }) {
       return;
     }
     addItem(name, price);
-  });
+  };
 
   document.getElementById("new-tab-btn")?.addEventListener("click", () => {
     stopPolling();

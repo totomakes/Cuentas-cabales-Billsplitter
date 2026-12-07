@@ -5,7 +5,7 @@
 	<key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>en</string>
+	<string>es</string>
 	<key>CFBundleDisplayName</key>
 	<string>Cuentas Cabales</string>
 	<key>CFBundleExecutable</key>
@@ -27,9 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo of the check so the app can read its line items. Photos are read and discarded — never stored.</string>
+	<string>Toma una foto de la cuenta para que la app lea los ítems. La foto se lee y se descarta: nunca se guarda.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Pick a photo of a check you already took. Photos are read and discarded — never stored.</string>
+	<string>Elige una foto de la cuenta que ya tomaste. La foto se lee y se descarta: nunca se guarda.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

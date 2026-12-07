@@ -1,7 +1,7 @@
 /* CUENTAS CABALES — client shell: identity, routing, and the landing page. */
 
 import {
-  state, api, esc, render, setRenderer,
+  state, api, esc, render, setRenderer, paint,
   brandBlock, fileToResizedDataURL, stopPolling,
 } from "./core.js";
 import { S } from "./strings.js";
@@ -157,7 +157,7 @@ function nameGateView() {
   // context while the restaurant, the item count and the total sat in memory.
   const joining = state.tab
     ? {
-        title: state.tab.restaurant || "a tab",
+        title: state.tab.restaurant || S.aTab,
         meta: S.itemCount(state.tab.items.length),
       }
     : state.trip
@@ -343,18 +343,18 @@ function landingView() {
 
 // ---------- render ----------
 function doRender() {
-  if (needsName()) app.innerHTML = nameGateView();
+  if (needsName()) paint(app, nameGateView());
   // The account screen IS the activity screen in the app: history and what's
   // happened are the two things the app gives you that the website can't.
   else if (route().kind === "account") {
-    app.innerHTML = (isNative ? screenHead(S.navYou.toUpperCase(), { account: false }) : "") + accountView()
-      + (isNative ? activityView({ bare: true }) : "");
+    paint(app, (isNative ? screenHead(S.navYou.toUpperCase(), { account: false }) : "") + accountView()
+      + (isNative ? activityView({ bare: true }) : ""));
   }
-  else if (route().kind === "trips") app.innerHTML = tripsView();
-  else if (state.notFound) app.innerHTML = notFoundView();
-  else if (state.trip) app.innerHTML = tripView();
-  else if (state.tab) app.innerHTML = tabView();
-  else app.innerHTML = isNative ? nativeHomeView() : landingView();
+  else if (route().kind === "trips") paint(app, tripsView());
+  else if (state.notFound) paint(app, notFoundView());
+  else if (state.trip) paint(app, tripView());
+  else if (state.tab) paint(app, tabView());
+  else paint(app, isNative ? nativeHomeView() : landingView());
 
   // The bars live outside the receipt — inside it, a transform and a clip-path
   // meant `position: fixed` was neither fixed nor visible.
@@ -366,7 +366,7 @@ function doRender() {
   const activeTab = k === "trips" || k === "trip" ? "trips"
     : k === "account" ? "you"
     : "home";
-  dock.innerHTML = money + (needsName() ? "" : tabBarView(activeTab));
+  paint(dock, money + (needsName() ? "" : tabBarView(activeTab)));
 
   bind();
 }

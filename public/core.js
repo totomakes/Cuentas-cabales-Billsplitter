@@ -124,6 +124,46 @@ let renderer = () => {};
 export function setRenderer(fn) { renderer = fn; }
 
 /**
+ * Put new HTML on screen without touching the text box in use.
+ *
+ * iOS drops keystrokes while a focused input is swapped for its replacement, so
+ * the next name typed while the last one was saving lost letters or vanished. An
+ * input marked `data-live` keeps its own node, and everything around it is new.
+ * Its containers are kept too, so nothing may addEventListener to them or to the
+ * input on every repaint: use on* properties, which replace instead of pile up.
+ */
+export function paint(root, html) {
+  const fresh = document.createElement("template");
+  fresh.innerHTML = html;
+  const box = document.activeElement;
+  if (box?.dataset?.live && root.contains(box)) {
+    const twin = fresh.content.getElementById(box.id);
+    const was = chain(box, root);
+    const now = twin && twin.dataset.live === box.dataset.live ? chain(twin, fresh.content) : [];
+    if (was.length === now.length && was.every((el, i) => el.tagName === now[i].tagName)) {
+      was.forEach((el, i) => {
+        while (el.previousSibling) el.previousSibling.remove();
+        while (el.nextSibling) el.nextSibling.remove();
+        const row = [...now[i].parentNode.childNodes];
+        const at = row.indexOf(now[i]);
+        el.before(...row.slice(0, at));
+        el.after(...row.slice(at + 1));
+        for (const a of now[i].attributes) if (a.name !== "value") el.setAttribute(a.name, a.value);
+      });
+      return;
+    }
+  }
+  root.replaceChildren(fresh.content);
+}
+
+/** From the child of `root` down to `el`. */
+function chain(el, root) {
+  const path = [];
+  for (let n = el; n && n !== root; n = n.parentNode) path.unshift(n);
+  return path;
+}
+
+/**
  * Repaint, putting the keyboard back where it was.
  *
  * The whole view is replaced via innerHTML, so without this every claim drops
@@ -134,16 +174,46 @@ export function render() {
   const active = document.activeElement;
   const key = active && active !== document.body ? focusKey(active) : null;
   const caret = active && typeof active.selectionStart === "number" ? active.selectionStart : null;
+  // Someone else marking an item repaints this screen too, and it must not erase
+  // the line being typed. `data-keep` names the bill the text belongs to, so a
+  // half-written item never follows you into another one.
+  const drafts = [...document.querySelectorAll("input[data-keep]")]
+    .filter((el) => el.value)
+    .map((el) => ({ id: el.id, keep: el.dataset.keep, value: el.value }));
 
   renderer();
 
+  for (const d of drafts) {
+    const el = document.getElementById(d.id);
+    if (el && el.dataset.keep === d.keep && el.value !== d.value) el.value = d.value;
+  }
+
   if (!key) return;
   const next = document.querySelector(key);
-  if (!next) return;
+  if (!next || next === document.activeElement) return;
   next.focus({ preventScroll: true });
   if (caret !== null && typeof next.setSelectionRange === "function") {
     try { next.setSelectionRange(caret, caret); } catch { /* not a text input */ }
   }
+}
+
+/**
+ * Empty the "add an item" fields the moment they are submitted, so the next one
+ * can be typed while this one saves. Returns a function that puts the text back
+ * if the save failed, unless something new has been typed since.
+ */
+export function takeItemDraft() {
+  const fields = ["new-item-name", "new-item-price"].map((id) => {
+    const el = document.getElementById(id);
+    const value = el?.value || "";
+    if (el) el.value = "";
+    return { id, value };
+  });
+  return () => {
+    const now = fields.map((f) => document.getElementById(f.id));
+    if (now.some((el) => !el || el.value)) return;
+    now.forEach((el, i) => { el.value = fields[i].value; });
+  };
 }
 
 /**

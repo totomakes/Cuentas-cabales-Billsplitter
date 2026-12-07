@@ -4,7 +4,7 @@ import { S } from "./strings.js";
 import { webBase } from "./bridge.js";
 import {
   state, api, esc, m, render, attempt, withBusy, parseAmount,
-  brandBlock, startPolling, stopPolling, shareUrl, copyToClipboard, confirmAction,
+  brandBlock, startPolling, stopPolling, shareUrl, copyToClipboard, confirmAction, takeItemDraft,
 } from "./core.js";
 import { CURRENCIES, nameFor } from "./currency.js";
 import { lower, toMinor, fromMinor } from "./split.js";
@@ -422,7 +422,7 @@ function receiptCard(r, sr, base, closed) {
           <p class="small upper center" style="margin-top:10px;">${S.splitThisOneBetween}</p>
           <div class="pick-row">${memberChips("data-even-toggle", (n) => (r.evenAmong || []).some((x) => lower(x) === lower(n)))}</div>
           ${(r.evenAmong || []).length
-            ? `<div class="even-each small center">${m(Math.round(sr.baseTotal / r.evenAmong.length), base)} each</div>`
+            ? `<div class="even-each small center">${m(Math.round(sr.baseTotal / r.evenAmong.length), base)} ${S.each}</div>`
             : `<p class="small center warn-text">${S.nobodySelected}</p>`}
           <hr class="rule faint" />
           <p class="small upper center">${S.linesOnThisReceipt} <span class="small">${S.linesReference}</span></p>
@@ -434,8 +434,8 @@ function receiptCard(r, sr, base, closed) {
 
         <button class="copy-btn" data-add-toggle="${r.id}">${S.addLineToggle}</button>
         <form class="add-item-form ${state.addOpen || !r.items.length ? "open" : ""}" data-add-form="${r.id}">
-          <input class="field name" id="new-item-name" placeholder="${S.lineItem}" aria-label="${S.lineItemName}" maxlength="60" />
-          <input class="field price" id="new-item-price" placeholder="0.00" aria-label="${S.lineItemPrice}" inputmode="decimal" />
+          <input class="field name" id="new-item-name" data-live="${r.id}" data-keep="${r.id}" placeholder="${S.lineItem}" aria-label="${S.lineItemName}" maxlength="60" />
+          <input class="field price" id="new-item-price" data-live="${r.id}" data-keep="${r.id}" placeholder="0.00" aria-label="${S.lineItemPrice}" inputmode="decimal" />
           <button class="btn" type="submit">${S.add}</button>
         </form>
 
@@ -924,7 +924,9 @@ export function bindTrip({ onName, onLeave, onScan }) {
   });
 
   document.querySelectorAll("[data-add-form]").forEach((form) => {
-    form.addEventListener("submit", async (e) => {
+    // Once in use it stays open, even when someone else adds the first line.
+    form.querySelectorAll("input").forEach((el) => { el.onfocus = () => { state.addOpen = true; }; });
+    form.onsubmit = async (e) => {
       e.preventDefault();
       const name = document.getElementById("new-item-name").value.trim();
       const price = parseAmount(document.getElementById("new-item-price").value);
@@ -935,12 +937,14 @@ export function bindTrip({ onName, onLeave, onScan }) {
         return;
       }
       state.addOpen = true;
+      const putBack = takeItemDraft();
       await send(`/receipts/${form.dataset.addForm}/items`, {
         method: "POST",
         body: JSON.stringify({ name, price }),
       });
+      if (state.error) putBack();
       document.getElementById("new-item-name")?.focus();
-    });
+    };
   });
 
   document.querySelectorAll("[data-del-receipt]").forEach((btn) => {

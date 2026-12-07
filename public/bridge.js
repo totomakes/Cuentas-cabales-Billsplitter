@@ -132,9 +132,6 @@ export async function initNativeShell() {
     await Status?.setStyle?.({ style: "DARK" });
 
     const Keyboard = plugin("Keyboard");
-    // Let the page keep its own layout and lift the fixed bars itself — the web
-    // build already solves this with visualViewport, and having iOS *also*
-    // resize the WebView fights it.
     // The WebView must shrink when the keyboard opens. This was "none" plus
     // scroll disabled, on the reasoning that the web build already lifts its
     // fixed bars via visualViewport. With neither a resize nor a scroll,
@@ -142,6 +139,15 @@ export async function initNativeShell() {
     // iPad running an iPhone-only build, where the letterboxed window left the name gate's submit button
     // under the keyboard with no way to reach it.
     await Keyboard?.setResizeMode?.({ mode: "native" });
+    // Shrinking the page also lifts the total bar and the tab bar, and together
+    // they covered the very field being typed in. Neither is useful while typing.
+    const root = document.documentElement;
+    Keyboard?.addListener?.("keyboardWillShow", () => root.classList.add("kb-open"));
+    Keyboard?.addListener?.("keyboardDidShow", () => {
+      const el = document.activeElement;
+      if (el?.matches?.("input, textarea")) el.scrollIntoView({ block: "nearest" });
+    });
+    Keyboard?.addListener?.("keyboardWillHide", () => root.classList.remove("kb-open"));
 
     const Splash = plugin("SplashScreen");
     await Splash?.hide?.();

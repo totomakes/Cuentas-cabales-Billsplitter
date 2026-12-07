@@ -163,6 +163,7 @@ const ES = {
   // --- joining context ---
   itemCount: (n) => `${n} ${n === 1 ? "ítem" : "ítems"}`,
   receiptCount: (n) => `${n} ${n === 1 ? "cuenta" : "cuentas"}`,
+  aTab: "Una cuenta",
   aTrip: "un viaje",
   codeIs: (c) => `código ${c}`,
   nobodyPays: "Nadie paga por esta app — solo saca las cuentas.",

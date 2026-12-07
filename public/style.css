@@ -1105,6 +1105,31 @@ body.is-native:has(.brand) #env-badge {
   padding-bottom: 9px;
 }
 
+/* Typing: the bars ride up with the keyboard and cover the field in use. */
+.kb-open .nv-tabbar,
+.kb-open .sticky-bar { display: none; }
+/* Room around the focused field, clear of the status bar and the keyboard. */
+.is-native input,
+.is-native textarea {
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  scroll-margin-bottom: 24px;
+}
+
+/* The status bar's light glyphs need the felt behind them. Without this the
+   cream receipt scrolls under the clock and battery and they disappear. */
+.is-native body::after,
+body.is-native::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 25;
+  background: var(--felt);
+  pointer-events: none;
+}
+
 /* ---------- screen titles ---------- */
 .is-native .nv-title {
   font-family: var(--display);
